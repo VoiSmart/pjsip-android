@@ -1,6 +1,20 @@
 Change Log
 ==========
 
+### Version 2.21.0
+
+* **Features**:
+  * Early media on outgoing calls: when a call still ringing gets audio (an 18x with SDP, e.g. an
+    IVR answering with 183 before the 200 OK), `onCallMediaState` reports
+    `MediaState.EARLY_MEDIA` = true, so the app can let the user send DTMF before the answer.
+    Not sent for an 18x without SDP, a remote `sendonly` announcement or incoming calls. Sent
+    only as true: the answer or the end of the call take over. A call status request
+    (`SipServiceCommand.getCallStatus`) sends it again after the call state, for an app that
+    started listening after the 18x
+  * Apps with an exhaustive `when`/`switch` on `MediaState` must handle the new value
+* **Issues fixed**:
+  * #245
+
 ### Version 2.20.0
 
 _2026-11-26_
