@@ -277,6 +277,34 @@ public class SipCall extends Call {
                 handleVideoMedia(mediaInfo);
             }
         }
+
+        if (isInEarlyMedia(info)) {
+            account.getService().getBroadcastEmitter().callMediaState(
+                    account.getData().getIdUri(), getId(), MediaState.EARLY_MEDIA, true);
+        }
+    }
+
+    /**
+     * True when an outgoing call gets early media: it's still ringing (EARLY) and the audio of
+     * an 18x with SDP is flowing both ways. Incoming calls are left out: one answered with 2xx
+     * negotiates its SDP while still EARLY.
+     */
+    static boolean isEarlyMedia(int callState, int role, int audioStatus) {
+        return callState == pjsip_inv_state.PJSIP_INV_STATE_EARLY
+                && role == pjsip_role_e.PJSIP_ROLE_UAC
+                && audioStatus == pjsua_call_media_status.PJSUA_CALL_MEDIA_ACTIVE;
+    }
+
+    // The call's current state through isEarlyMedia; also read on a call status request, since
+    // the event of a fast 18x can come before the app listens.
+    boolean isInEarlyMedia(CallInfo info) {
+        for (int i = 0; i < info.getMedia().size(); i++) {
+            CallMediaInfo mediaInfo = info.getMedia().get(i);
+            if (mediaInfo.getType() == pjmedia_type.PJMEDIA_TYPE_AUDIO) {
+                return isEarlyMedia(info.getState(), info.getRole(), mediaInfo.getStatus());
+            }
+        }
+        return false;
     }
 
     @Override

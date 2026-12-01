@@ -9,5 +9,7 @@ package net.gotev.sipservice;
 public enum MediaState {
     LOCAL_HOLD,
     LOCAL_MUTE,
-    LOCAL_VIDEO_MUTE
+    LOCAL_VIDEO_MUTE,
+    /** An outgoing call still ringing has audio (18x with SDP): DTMF can reach the remote. Sent only as true. */
+    EARLY_MEDIA
 }

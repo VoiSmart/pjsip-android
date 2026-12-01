@@ -11,6 +11,7 @@ import android.view.Surface;
 
 import org.pjsip.pjsua2.AudDevManager;
 import org.pjsip.pjsua2.AudioMedia;
+import org.pjsip.pjsua2.CallInfo;
 import org.pjsip.pjsua2.CallOpParam;
 import org.pjsip.pjsua2.CallVidSetStreamParam;
 import org.pjsip.pjsua2.CodecInfo;
@@ -260,13 +261,21 @@ public class SipService extends BackgroundService implements SipServiceConstants
         SipCall sipCall = getCall(accountID, callID);
         if (sipCall != null) {
             int callStatusCode = callStatus;
+            boolean earlyMedia = false;
             try {
-                callStatusCode = sipCall.getInfo().getLastStatusCode();
+                CallInfo info = sipCall.getInfo();
+                callStatusCode = info.getLastStatusCode();
+                earlyMedia = sipCall.isInEarlyMedia(info);
             } catch (Exception ex) {
                 ex.printStackTrace();
             }
 
             mBroadcastEmitter.callState(accountID, callID, sipCall.getCurrentState(), callStatusCode, sipCall.getConnectTimestamp());
+            // An 18x with SDP can come before the app listens (makeCall runs before it starts):
+            // the status request is its way to catch up
+            if (earlyMedia) {
+                mBroadcastEmitter.callMediaState(accountID, callID, MediaState.EARLY_MEDIA, true);
+            }
         }
     }
 
