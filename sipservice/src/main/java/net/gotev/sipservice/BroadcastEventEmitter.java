@@ -37,7 +37,8 @@ public class BroadcastEventEmitter implements SipServiceConstants {
         CALL_RECONNECTION_STATE,
         SILENT_CALL_STATUS,
         NOTIFY_TLS_VERIFY_STATUS_FAILED,
-        VOICEMAIL_WAITING
+        VOICEMAIL_WAITING,
+        REMOTE_IDENTITY_CHANGED
     }
 
     public BroadcastEventEmitter(Context context) {
@@ -136,6 +137,23 @@ public class BroadcastEventEmitter implements SipServiceConstants {
             .putExtra(PARAM_CALL_ID, callID)
             .putExtra(PARAM_MEDIA_STATE_KEY, state)
             .putExtra(PARAM_MEDIA_STATE_VALUE, value);
+        sendBroadcast(intent);
+    }
+
+    /**
+     * Emit the new remote party of a call, asserted by the PBX in an UPDATE (e.g. after a transfer).
+     * @param accountID call's account IdUri
+     * @param callID call ID number
+     * @param displayName the asserted display name, empty when the PBX sent none
+     * @param remoteUri the asserted {@code user@host}
+     */
+    public synchronized void remoteIdentityChanged(String accountID, int callID, String displayName, String remoteUri) {
+        final Intent intent = new Intent()
+            .setAction(getAction(BroadcastAction.REMOTE_IDENTITY_CHANGED))
+            .putExtra(PARAM_ACCOUNT_ID, accountID)
+            .putExtra(PARAM_CALL_ID, callID)
+            .putExtra(PARAM_DISPLAY_NAME, displayName)
+            .putExtra(PARAM_REMOTE_URI, remoteUri);
         sendBroadcast(intent);
     }
 

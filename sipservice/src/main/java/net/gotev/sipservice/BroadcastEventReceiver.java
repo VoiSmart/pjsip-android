@@ -105,6 +105,12 @@ public class BroadcastEventReceiver extends BroadcastReceiver implements SipServ
 
         } else if (BroadcastEventEmitter.getAction(BroadcastEventEmitter.BroadcastAction.VOICEMAIL_WAITING).equals(action)) {
             onVoicemailWaiting(intent.getParcelableExtra(PARAM_VOICEMAIL_STATUS));
+
+        } else if (BroadcastEventEmitter.getAction(BroadcastEventEmitter.BroadcastAction.REMOTE_IDENTITY_CHANGED).equals(action)) {
+            onRemoteIdentityChanged(intent.getStringExtra(PARAM_ACCOUNT_ID),
+                    intent.getIntExtra(PARAM_CALL_ID, -1),
+                    intent.getStringExtra(PARAM_DISPLAY_NAME),
+                    intent.getStringExtra(PARAM_REMOTE_URI));
         }
     }
 
@@ -152,6 +158,8 @@ public class BroadcastEventReceiver extends BroadcastReceiver implements SipServ
                 BroadcastEventEmitter.BroadcastAction.NOTIFY_TLS_VERIFY_STATUS_FAILED));
         intentFilter.addAction(BroadcastEventEmitter.getAction(
                 BroadcastEventEmitter.BroadcastAction.VOICEMAIL_WAITING));
+        intentFilter.addAction(BroadcastEventEmitter.getAction(
+                BroadcastEventEmitter.BroadcastAction.REMOTE_IDENTITY_CHANGED));
         if (Build.VERSION.SDK_INT >= 34) {
             context.registerReceiver( this, intentFilter, Context.RECEIVER_NOT_EXPORTED);
         } else {
@@ -237,6 +245,17 @@ public class BroadcastEventReceiver extends BroadcastReceiver implements SipServ
 
     public void onMissedCall(String displayName, String uri) {
         Logger.debug(LOG_TAG, "Missed call from " + getValue(getReceiverContext(), displayName));
+    }
+
+    /**
+     * The PBX asserted a new remote party for the call in an UPDATE (e.g. after a transfer).
+     * @param displayName the asserted display name, empty when the PBX sent none
+     * @param remoteUri the asserted {@code user@host}
+     */
+    public void onRemoteIdentityChanged(String accountID, int callID, String displayName, String remoteUri) {
+        Logger.debug(LOG_TAG, "onRemoteIdentityChanged - accountID: " + getValue(getReceiverContext(), accountID) +
+                ", callID: " + callID +
+                ", remoteUri: " + getValue(getReceiverContext(), remoteUri));
     }
 
     protected void onVideoSize(int width, int height) {

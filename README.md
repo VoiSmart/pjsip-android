@@ -37,6 +37,7 @@ Native PJSIP library for Android is compiled using [PJSIP Android Builder](https
   - Attended call transfer
   - send DTMF (RFC 2833)
     - also during early media: an outgoing call still ringing that gets audio (18x with SDP) is reported with `MediaState.EARLY_MEDIA`
+  - remote party updates: a new party asserted by the PBX in an UPDATE (`P-Asserted-Identity`, e.g. after a transfer) is reported with `onRemoteIdentityChanged`
 - Accept an incoming call
 - Answer with video an incoming call
 - Decline an incoming call

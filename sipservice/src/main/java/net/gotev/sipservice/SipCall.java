@@ -202,9 +202,19 @@ public class SipCall extends Call {
             if (tsxState.getType() != pjsip_event_id_e.PJSIP_EVENT_RX_MSG) return;
             SipRxData rdata = tsxState.getSrc().getRdata();
             if (rdata == null) return;
-            if (isCompletedElsewhere(rdata.getWholeMsg())) {
+            String wholeMsg = rdata.getWholeMsg();
+            if (isCompletedElsewhere(wholeMsg)) {
                 completedElsewhere = true;
                 Logger.debug(LOG_TAG, "Incoming CANCEL with Reason cause=200 - call completed elsewhere");
+            }
+            // The PBX tells who the call is with now (e.g. after a transfer): pjsua keeps the
+            // dialog's From/To as the remote info, so the app would show the previous party
+            AssertedIdentity identity = AssertedIdentity.fromUpdate(wholeMsg);
+            if (identity != null) {
+                // No name or number in the log: it's uploaded with debug monitoring
+                Logger.debug(LOG_TAG, "Incoming UPDATE asserting the remote party of call " + getId());
+                account.getService().getBroadcastEmitter().remoteIdentityChanged(
+                        account.getData().getIdUri(), getId(), identity.displayName, identity.remoteUri);
             }
         } catch (Exception ignored) {
             // Transaction events without an incoming message land here; nothing to do.
