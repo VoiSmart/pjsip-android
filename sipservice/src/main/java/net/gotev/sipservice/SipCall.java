@@ -573,7 +573,11 @@ public class SipCall extends Call {
                 }
 
                 audioMedia.startTransmit(audDevManager.getPlaybackDevMedia());
-                audDevManager.getCaptureDevMedia().startTransmit(audioMedia);
+                // The media is reconnected on every renegotiation (an UPDATE or re-INVITE with
+                // SDP, e.g. a transfer, or the end of a hold): a muted call keeps its mic off
+                if (!localMute) {
+                    audDevManager.getCaptureDevMedia().startTransmit(audioMedia);
+                }
             }
         } catch (Exception exc) {
             Logger.error(LOG_TAG, "Error while connecting audio media to sound device", exc);
