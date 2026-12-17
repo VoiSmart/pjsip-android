@@ -1,6 +1,22 @@
 Change Log
 ==========
 
+### Version 2.22.0
+
+* **Features**:
+  * The remote party of a call can change: when the PBX asserts a new one in an UPDATE (RFC 3325
+    `P-Asserted-Identity`, e.g. after a transfer), `BroadcastEventReceiver.onRemoteIdentityChanged`
+    gets its display name (empty when absent) and `user@host`. The first sip/sips identity with a
+    user part is used; tel URIs, re-INVITEs and responses are left out. pjsua keeps the dialog's
+    From/To as the remote info, so without this the app shows the party before the transfer
+* **Fixes**:
+  * A muted call is no longer unmuted when its media is renegotiated (an UPDATE or re-INVITE with
+    SDP, e.g. a transfer, or the end of a hold): the microphone was reconnected regardless of the
+    mute, so the other party heard the user while the app showed the call as muted
+* **Issues fixed**:
+  * #246
+  * #247
+
 ### Version 2.21.0
 
 * **Features**:
