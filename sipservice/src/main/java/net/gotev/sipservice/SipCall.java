@@ -270,9 +270,15 @@ public class SipCall extends Call {
             return;
         }
 
+        boolean hasIncomingVideoWindow = false;
         for (int i = 0; i < info.getMedia().size(); i++) {
             Media media = getMedia(i);
             CallMediaInfo mediaInfo = info.getMedia().get(i);
+
+            if (mediaInfo.getType() == pjmedia_type.PJMEDIA_TYPE_VIDEO
+                    && mediaInfo.getVideoIncomingWindowId() != pjsua2.INVALID_ID) {
+                hasIncomingVideoWindow = true;
+            }
 
             if (mediaInfo.getType() == pjmedia_type.PJMEDIA_TYPE_AUDIO
                     && media != null
@@ -286,6 +292,14 @@ public class SipCall extends Call {
 
                 handleVideoMedia(mediaInfo);
             }
+        }
+
+        // A renegotiation left no incoming video (e.g. an UPDATE making it inactive, or a local
+        // hold): pjsua destroyed the window, and a later setIncomingVideoFeed on it would abort
+        // the process on a pjmedia assert. Checked over all the lines: pjsua also lists the video
+        // lines it disabled, without a window
+        if (!hasIncomingVideoWindow) {
+            releaseIncomingVideoWindow();
         }
 
         if (isInEarlyMedia(info)) {
@@ -608,6 +622,13 @@ public class SipCall extends Call {
             mVideoPreview = new VideoPreview(SipServiceConstants.FRONT_CAMERA_CAPTURE_DEVICE);
         }
         mVideoWindow = new VideoWindow(mediaInfo.getVideoIncomingWindowId());
+    }
+
+    private void releaseIncomingVideoWindow() {
+        if (mVideoWindow != null) {
+            mVideoWindow.delete();
+            mVideoWindow = null;
+        }
     }
 
     public VideoWindow getVideoWindow() {
