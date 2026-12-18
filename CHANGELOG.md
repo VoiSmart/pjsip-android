@@ -1,6 +1,16 @@
 Change Log
 ==========
 
+### Version 2.22.1
+
+* **Fixes**:
+  * No more crash when a renegotiation turns the video of a call off (an UPDATE or re-INVITE with
+    inactive video, e.g. toward a peer without video, or a local hold): pjsua destroyed the
+    incoming video window, the call kept it, and the app's next `setIncomingVideoFeed` aborted
+    the process on a pjmedia assert. The window is released when no video line has one
+* **Issues fixed**:
+  * #247
+
 ### Version 2.22.0
 
 * **Features**:
